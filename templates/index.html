@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Retail Sales Forecaster</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background-color: #f4f7f6; margin: 0; padding: 40px; display: flex; justify-content: center; align-items: center; }
+        .container { background: white; padding: 40px; border-radius: 12px; box-shadow: 0 8px 16px rgba(0,0,0,0.1); width: 100%; max-width: 600px; }
+        h1 { color: #333; text-align: center; margin-bottom: 20px; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .form-group { display: flex; flex-direction: column; }
+        label { margin-bottom: 8px; color: #555; font-weight: bold; }
+        input, select { padding: 12px; border-radius: 8px; border: 1px solid #ccc; font-size: 16px; }
+        button { grid-column: 1 / -1; padding: 15px; border-radius: 8px; border: none; background-color: #007bff; color: white; font-size: 18px; font-weight: bold; cursor: pointer; transition: background-color 0.2s; }
+        button:hover { background-color: #0056b3; }
+        #result { margin-top: 30px; text-align: center; font-size: 24px; font-weight: bold; color: #28a745; background-color: #e9f7ef; padding: 20px; border-radius: 8px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Retail Sales Forecaster 📈</h1>
+        <form id="prediction-form" class="form-grid">
+            <div class="form-group"><label for="Date">Date</label><input type="date" id="Date" name="Date" required></div>
+            <div class="form-group"><label for="store">Store ID</label><input type="text" id="store" name="store" value="S001" required></div>
+            <div class="form-group"><label for="item">Product ID</label><input type="text" id="item" name="item" value="P0001" required></div>
+            <div class="form-group"><label for="Price">Price ($)</label><input type="number" step="0.01" id="Price" name="Price" value="30.50" required></div>
+            <div class="form-group"><label for="Discount">Discount (%)</label><input type="number" id="Discount" name="Discount" value="10" required></div>
+            <div class="form-group"><label for="Competitor Pricing">Competitor Price ($)</label><input type="number" step="0.01" id="Competitor Pricing" name="Competitor Pricing" value="29.99" required></div>
+            <div class="form-group"><label for="Demand Forecast">Existing Forecast</label><input type="number" step="0.01" id="Demand Forecast" name="Demand Forecast" value="150" required></div>
+            <div class="form-group">
+                <label for="Category">Category</label>
+                <select id="Category" name="Category">
+                    <option>Groceries</option><option>Electronics</option><option>Toys</option><option>Furniture</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="Region">Region</label>
+                <select id="Region" name="Region">
+                    <option>North</option><option>South</option><option>East</option><option>West</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="Weather Condition">Weather</label>
+                <select id="Weather Condition" name="Weather Condition">
+                    <option>Sunny</option><option>Rainy</option><option>Cloudy</option><option>Snowy</option>
+                </select>
+            </div>
+             <div class="form-group">
+                <label for="Seasonality">Seasonality</label>
+                <select id="Seasonality" name="Seasonality">
+                    <option>Autumn</option><option>Winter</option><option>Spring</option><option>Summer</option>
+                </select>
+            </div>
+             <div class="form-group">
+                <label for="Holiday/Promotion">Holiday/Promotion</label>
+                <select id="Holiday/Promotion" name="Holiday/Promotion">
+                    <option value="0">No</option><option value="1">Yes</option>
+                </select>
+            </div>
+            <button type="submit">Forecast Sales</button>
+        </form>
+        <div id="result" style="display:none;"></div>
+    </div>
+
+    <script>
+        document.getElementById('prediction-form').addEventListener('submit', async function(event) {
+            event.preventDefault(); // Prevent the form from submitting the traditional way
+            
+            const formData = new FormData(event.target);
+            const data = Object.fromEntries(formData.entries());
+            const resultDiv = document.getElementById('result');
+            resultDiv.style.display = 'none';
+
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (result.error) {
+                    resultDiv.textContent = `Error: ${result.error}`;
+                    resultDiv.style.color = 'red';
+                } else {
+                    resultDiv.textContent = `Predicted Sales: ${result.prediction} units`;
+                    resultDiv.style.color = '#28a745';
+                }
+                
+                resultDiv.style.display = 'block';
+
+            } catch (error) {
+                resultDiv.textContent = 'An unexpected error occurred.';
+                resultDiv.style.color = 'red';
+                resultDiv.style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>
